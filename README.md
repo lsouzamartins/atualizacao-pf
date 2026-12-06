@@ -1,7 +1,7 @@
 # Atualização PF · Nuvem
 
 Aplicação web (Streamlit) da Atualização da Posição Financeira do Hospital Israelita
-Albert Sabin, publicada em **https://pf.lsm.ia.br** com HTTPS.
+Albert Sabin, publicada em **https://nexflow.ia.br** com HTTPS.
 
 Recebe os arquivos do dia via navegador, processa as fases 0–4 e devolve o arquivo
 Hias atualizado para download, gravando o histórico no banco local do VPS.
@@ -9,7 +9,7 @@ Hias atualizado para download, gravando o histórico no banco local do VPS.
 ## Arquitetura resumida
 
 ```
-Navegador ──HTTPS──> Caddy (pf.lsm.ia.br) ──> Streamlit (127.0.0.1:8501)
+Navegador ──HTTPS──> Caddy (nexflow.ia.br) ──> Streamlit (127.0.0.1:8501)
                                                    │
                                                    ├── dados/pf.db (SQLite, WAL)
                                                    └── saída/ (arquivos gerados)
@@ -17,7 +17,7 @@ Navegador ──HTTPS──> Caddy (pf.lsm.ia.br) ──> Streamlit (127.0.0.1:8
 
 - **Streamlit** roda como serviço systemd (`atualizacao-pf`), escutando apenas em
   `127.0.0.1:8501` (não fica exposto à internet) e com limite de 1 GB de RAM.
-- **Caddy** recebe o tráfego HTTPS em `pf.lsm.ia.br`, repassa para o Streamlit e
+- **Caddy** recebe o tráfego HTTPS em `nexflow.ia.br`, repassa para o Streamlit e
   cuida dos certificados (configuração em `infra/Caddyfile`).
 - **Banco:** SQLite em `dados/pf.db` (modo WAL), uma conexão por operação. Tabelas:
   `usuarios` (bcrypt, bloqueio de 5 min após 5 falhas), `execucoes` e `resumos_diarios`.
@@ -65,9 +65,9 @@ todo deploy acontece pelo push no GitHub.
 - Comando `sqlite3` instalado (usado pelo backup) — **verificação pendente na
   Task 11**.
 - Caddy: copiar `infra/Caddyfile` para `/etc/caddy/Caddyfile` e habilitar com
-  `systemctl enable --now caddy` (certificado automático); DNS: registro A `pf` →
+  `systemctl enable --now caddy` (certificado automático); DNS: registros A `@` e `www` →
   IP do VPS (registro.br/painel Locaweb). Conferir com
-  `curl -I https://pf.lsm.ia.br`.
+  `curl -I https://nexflow.ia.br`.
 - `infra/setup_base.sh` serve de referência para a instalação base (pacotes,
   usuário `apppf`, firewall, unit systemd).
 

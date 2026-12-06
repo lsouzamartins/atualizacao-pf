@@ -22,14 +22,14 @@ with c2:
                     unsafe_allow_html=True)
         st.caption("Conferência de guias entre os DACMs e o faturamento.")
         st.link_button(label="Abrir DACM × FATURAMENTO",
-                       url="https://pf.lsm.ia.br/dacm/", type="tertiary")
+                       url="https://nexflow.ia.br/dacm/", type="tertiary")
 with c3:
     with st.container(border=True):
         st.markdown(f"{icone('arrow-left-right', 22, '#1C5A8A')} **Conciliador de Convênios**",
                     unsafe_allow_html=True)
         st.caption("Conciliação entre os arquivos DACM e BAIXAS dos convênios.")
         st.link_button(label="Abrir Conciliador",
-                       url="https://pf.lsm.ia.br/conciliador/", type="tertiary")
+                       url="https://nexflow.ia.br/conciliador/", type="tertiary")
 
 # Segunda linha: os sistemas com permissão própria, lado a lado
 # (pedido do Leonardo em 09/10: Cobrança ao lado de Recursos de Glosa).
@@ -45,7 +45,7 @@ if tem_glosa or tem_cobranca or tem_ponto:
                             unsafe_allow_html=True)
                 st.caption("Fila de glosas e demonstrativos (DACM) da Amil.")
                 st.link_button(label="Abrir Recursos de Glosa",
-                               url="https://pf.lsm.ia.br/glosa/", type="tertiary")
+                               url="https://nexflow.ia.br/glosa/", type="tertiary")
     with d2:
         if tem_cobranca:
             with st.container(border=True):
@@ -53,7 +53,7 @@ if tem_glosa or tem_cobranca or tem_ponto:
                             unsafe_allow_html=True)
                 st.caption("Do registro ao recebimento, convênio a convênio.")
                 st.link_button(label="Abrir Cobrança",
-                               url="https://pf.lsm.ia.br/cobranca/", type="tertiary")
+                               url="https://nexflow.ia.br/cobranca/", type="tertiary")
     with d3:
         if tem_ponto:
             with st.container(border=True):
