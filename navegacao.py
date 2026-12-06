@@ -4,8 +4,8 @@ NAVEGAÇÃO — PORTAL E PÁGINAS
 Monta a lista de páginas do st.navigation. O portal (Início) entra quando o
 usuário tem QUALQUER acesso próprio (Contas a Receber/Cobrança, Recursos
 de Glosa ou Controle de Ponto) ou é admin — admin sempre tem acesso a tudo
-(06/11) — e vira a página padrão; as páginas do PF ganham o prefixo 'PF ·'.
-A aba Administração só existe para admin (12/10).
+(06/11) — e vira a página padrão; só o Processamento do PF ganha o prefixo
+'PF ·' (06/12). A aba Administração só existe para admin (12/10).
 ==============================================================================
 """
 
@@ -33,7 +33,15 @@ def montar_paginas(acesso_cr, acesso_glosa=False, admin=False, acesso_ponto=Fals
              "icone": ":material/settings:", "default": False})
     if not tem_portal:
         return base_pf
-    pf = [{**p, "titulo": f"PF · {p['titulo']}", "default": False} for p in base_pf]
+    # 06/12/2026: o prefixo "PF ·" fica só no Processamento; Resumo do dia,
+    # Histórico e Administração aparecem com o nome puro (pedido do Leonardo).
+    pf = [
+        {**p,
+         "titulo": f"PF · {p['titulo']}"
+         if p["path"].endswith("processamento.py") else p["titulo"],
+         "default": False}
+        for p in base_pf
+    ]
     portal = {"path": "app_pages/portal.py", "titulo": "Início",
               "icone": ":material/home:", "default": True}
     paginas = [portal]

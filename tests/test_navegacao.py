@@ -8,8 +8,8 @@ def test_admin_sem_flags_ve_o_portal_e_o_ponto():
     marcar as colunas de acesso, e a Administração não as salva para ele)."""
     paginas = navegacao.montar_paginas(False, admin=True)
     assert [p["titulo"] for p in paginas] == \
-        ["Início", "Ponto", "PF · Processamento", "PF · Resumo do dia",
-         "PF · Histórico", "PF · Administração"]
+        ["Início", "Ponto", "PF · Processamento", "Resumo do dia",
+         "Histórico", "Administração"]
     assert paginas[0]["default"] is True
     assert all(not p["default"] for p in paginas[1:])
 
