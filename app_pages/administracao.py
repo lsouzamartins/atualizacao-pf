@@ -76,28 +76,30 @@ st.markdown(f"#### {icone('layout-dashboard', 18)} Acessos das plataformas",
             unsafe_allow_html=True)
 st.caption("Atualização da Posição Financeira · DACM × FATURAMENTO · "
            "Conciliador de Convênios · Recursos de Glosa · Cobrança · "
-           "Controle de Ponto. "
-           "Caixinha marcada = o usuário vê a plataforma no portal "
-           "(a Cobrança também usa esta marca no próprio login). "
-           "O DACM e o Conciliador têm login próprio por CPF — a marca "
-           "fica guardada aqui para o futuro. O PF é de todo usuário com login.")
+           "Controle de Ponto · Contratos · Auditoria pré-envio. "
+           "Caixinha marcada = o usuário vê a plataforma no portal. "
+           "Nada vem marcado por padrão: você escolhe o que cada usuário "
+           "pode abrir. O admin vê tudo. O DACM e o Conciliador têm login "
+           "próprio por CPF — a marca guarda o cartão no portal.")
 with st.form("acessos_plataformas"):
-    cab = st.columns([2.4, 1, 1, 1.2, 1, 1.2, 1])
+    larguras = [2.2, 1, 1, 1.1, 1, 1.1, 1, 1, 1]
+    cab = st.columns(larguras)
     for col, titulo in zip(cab, ["Usuário", "PF", "DACM", "Conciliador",
-                                 "Glosa", "Cobrança", "Ponto"]):
+                                 "Glosa", "Cobrança", "Ponto", "Contratos",
+                                 "Auditoria"]):
         col.markdown(f"**{titulo}**")
     acessos = {}
     for row in banco.listar_usuarios(conn):
         login = row["login"]
         eh_admin = bool(row["admin"])
-        u, pf, dacm, conc, glosa, cob, ponto = st.columns(
-            [2.4, 1, 1, 1.2, 1, 1.2, 1])
+        u, pf, dacm, conc, glosa, cob, ponto, contr, aud = st.columns(larguras)
         u.write(f"{login} ({row['nome']})")
-        # O PF é de todo usuário com login: caixinha travada e marcada.
-        pf.checkbox("PF", value=True, disabled=True,
-                    key=f"ac_{login}_pf", label_visibility="collapsed")
         # Admin vê tudo: caixinhas travadas e marcadas (nada é salvo para ele).
+        # Para os demais, nada vem marcado por padrão: o Leonardo escolhe.
         acessos[login] = {
+            "pf": pf.checkbox("PF", value=True if eh_admin else bool(row["acesso_pf"]),
+                              disabled=eh_admin, key=f"ac_{login}_pf",
+                              label_visibility="collapsed"),
             "dacm": dacm.checkbox("DACM", value=True if eh_admin else bool(row["acesso_dacm"]),
                                   disabled=eh_admin, key=f"ac_{login}_dacm",
                                   label_visibility="collapsed"),
@@ -116,17 +118,28 @@ with st.form("acessos_plataformas"):
                                     value=True if eh_admin else bool(row["acesso_ponto"]),
                                     disabled=eh_admin, key=f"ac_{login}_ponto",
                                     label_visibility="collapsed"),
+            "contratos": contr.checkbox("Contratos",
+                                        value=True if eh_admin else bool(row["acesso_contratos"]),
+                                        disabled=eh_admin, key=f"ac_{login}_contratos",
+                                        label_visibility="collapsed"),
+            "auditoria": aud.checkbox("Auditoria",
+                                      value=True if eh_admin else bool(row["acesso_auditoria"]),
+                                      disabled=eh_admin, key=f"ac_{login}_auditoria",
+                                      label_visibility="collapsed"),
         }
     if st.form_submit_button("Salvar acessos", type="primary"):
         for row in banco.listar_usuarios(conn):
             if row["admin"]:
                 continue
             m = acessos[row["login"]]
+            banco.definir_acesso_pf(conn, row["login"], m["pf"])
             banco.definir_acesso_dacm(conn, row["login"], m["dacm"])
             banco.definir_acesso_conciliador(conn, row["login"], m["conciliador"])
             banco.definir_acesso_glosa(conn, row["login"], m["glosa"])
             banco.definir_acesso_contas_receber(conn, row["login"], m["cobranca"])
             banco.definir_acesso_ponto(conn, row["login"], m["ponto"])
+            banco.definir_acesso_contratos(conn, row["login"], m["contratos"])
+            banco.definir_acesso_auditoria(conn, row["login"], m["auditoria"])
         st.success("Acessos atualizados.")
         st.rerun()
 

@@ -23,12 +23,15 @@ CREATE TABLE IF NOT EXISTS usuarios (
   nome TEXT NOT NULL,
   senha_hash TEXT NOT NULL,
   admin INTEGER NOT NULL DEFAULT 0,
+  acesso_pf INTEGER NOT NULL DEFAULT 0,
   acesso_contas_receber INTEGER NOT NULL DEFAULT 0,
   acesso_glosa INTEGER NOT NULL DEFAULT 0,
   acesso_pediu_chegou INTEGER NOT NULL DEFAULT 0,
   acesso_dacm INTEGER NOT NULL DEFAULT 0,
   acesso_conciliador INTEGER NOT NULL DEFAULT 0,
   acesso_ponto INTEGER NOT NULL DEFAULT 0,
+  acesso_contratos INTEGER NOT NULL DEFAULT 0,
+  acesso_auditoria INTEGER NOT NULL DEFAULT 0,
   falhas_seguidas INTEGER NOT NULL DEFAULT 0,
   bloqueado_ate TEXT,
   criado_em TEXT NOT NULL
@@ -165,8 +168,9 @@ def _migrar_ponto_por_dono(conn):
 
 def inicializar_banco(conn):
     conn.executescript(SCHEMA)
-    for coluna in ("acesso_contas_receber", "acesso_glosa", "acesso_pediu_chegou",
-                   "acesso_dacm", "acesso_conciliador", "acesso_ponto"):
+    for coluna in ("acesso_pf", "acesso_contas_receber", "acesso_glosa",
+                   "acesso_pediu_chegou", "acesso_dacm", "acesso_conciliador",
+                   "acesso_ponto", "acesso_contratos", "acesso_auditoria"):
         _garantir_coluna(conn, coluna)
     _migrar_ponto_por_dono(conn)
     conn.commit()
@@ -210,9 +214,17 @@ def listar_usuarios(conn):
     """Usuários ordenados por login (linhas sqlite3.Row com id, login, nome,
     admin e as marcas de acesso das plataformas)."""
     return conn.execute(
-        "SELECT id, login, nome, admin, acesso_contas_receber, acesso_glosa, "
-        "acesso_pediu_chegou, acesso_dacm, acesso_conciliador, acesso_ponto "
+        "SELECT id, login, nome, admin, acesso_pf, acesso_contas_receber, "
+        "acesso_glosa, acesso_pediu_chegou, acesso_dacm, acesso_conciliador, "
+        "acesso_ponto, acesso_contratos, acesso_auditoria "
         "FROM usuarios ORDER BY login").fetchall()
+
+
+def definir_acesso_pf(conn, login, valor):
+    """Liga/desliga o acesso ao PF (Processamento, Resumo e Histórico)."""
+    conn.execute("UPDATE usuarios SET acesso_pf=? WHERE login=?",
+                 (1 if valor else 0, login))
+    conn.commit()
 
 
 def definir_acesso_contas_receber(conn, login, valor):
@@ -254,6 +266,20 @@ def definir_acesso_conciliador(conn, login, valor):
 def definir_acesso_ponto(conn, login, valor):
     """Liga/desliga o acesso ao Controle de Ponto no portal."""
     conn.execute("UPDATE usuarios SET acesso_ponto=? WHERE login=?",
+                 (1 if valor else 0, login))
+    conn.commit()
+
+
+def definir_acesso_contratos(conn, login, valor):
+    """Liga/desliga o acesso à busca de Contratos no portal."""
+    conn.execute("UPDATE usuarios SET acesso_contratos=? WHERE login=?",
+                 (1 if valor else 0, login))
+    conn.commit()
+
+
+def definir_acesso_auditoria(conn, login, valor):
+    """Liga/desliga o acesso à Auditoria pré-envio no portal."""
+    conn.execute("UPDATE usuarios SET acesso_auditoria=? WHERE login=?",
                  (1 if valor else 0, login))
     conn.commit()
 

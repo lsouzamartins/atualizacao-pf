@@ -84,6 +84,32 @@ def test_fonte_tem_formulario_manual():
     assert "excluir_registro_ponto" in FONTE
 
 
+def test_formulario_explica_bloqueio_dos_horarios():
+    """10/12/2026: o Lameirão viu o campo de hora bloqueado sem entender —
+    os horários só valem na situação Trabalho; a tela agora avisa."""
+    assert "Horários indisponíveis nesta situação" in FONTE
+    assert "escolha **Trabalho**" in FONTE
+
+
+def test_dia_trabalho_sem_horas_permite_preencher(tmp_path, monkeypatch):
+    """10/12/2026 (caso Lameirão): dia vindo do upload como trabalho, sem
+    entrada/saída. O formulário precisa liberar e salvar os horários."""
+    at = _app(tmp_path, monkeypatch, registros=[
+        {"data": date(2026, 12, 10), "tipo": "trabalho"},
+    ])
+    at.run()
+    assert not at.exception
+    _escolher_data(at, "ponto_form_data", 10, "Dezembro", 2026)
+    assert at.selectbox(key="ponto_form_tipo").value == "Trabalho"
+    at.time_input(key="ponto_form_entrada").set_value(time(8, 0))
+    at.time_input(key="ponto_form_saida").set_value(time(17, 0))
+    at.run()
+    next(b for b in at.button if b.label == "Salvar").click()
+    at.run()
+    assert not at.exception
+    assert any("salvo" in s.value for s in at.success)
+
+
 def test_trocar_data_reseta_confirmacao_de_exclusao(tmp_path, monkeypatch):
     """A confirmação de exclusão vale para a data em que foi marcada: marcar
     "Confirmo excluir" em 03/11 e trocar para 04/11 não pode deixar o

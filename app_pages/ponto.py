@@ -630,8 +630,12 @@ with st.expander("Lançar/editar ponto", expanded=not registros):
         # Fora do form: dentro dele os widgets só atualizam ao clicar em
         # Enviar, e o horário precisa desabilitar no mesmo instante em que a
         # situação muda.
-        rotulo_tipo = st.selectbox("Situação", list(ROTULOS_PARA_TIPO),
-                                   key="ponto_form_tipo")
+        rotulo_tipo = st.selectbox(
+            "Situação", list(ROTULOS_PARA_TIPO), key="ponto_form_tipo",
+            help="Férias, Feriado e Atestado não usam horário de entrada/saída.")
+        if rotulo_tipo != "Trabalho":
+            st.caption("Horários indisponíveis nesta situação. "
+                       "Para lançar entrada/saída, escolha **Trabalho**.")
         with st.form("ponto_manual"):
             entrada = st.time_input("Entrada", key="ponto_form_entrada",
                                     step=60, disabled=rotulo_tipo != "Trabalho")

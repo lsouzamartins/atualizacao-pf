@@ -41,3 +41,7 @@ codeBackgroundColor = "#FFFFFF"
 textColor = "#0F172A"
 borderColor = "#E2E8F0"
 primaryColor = "#1C5A8A"
+
+# Privacidade (09/12/2026): não enviar estatísticas de uso ao Streamlit.
+[browser]
+gatherUsageStats = false

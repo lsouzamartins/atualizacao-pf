@@ -27,13 +27,20 @@ def test_senha_fraca_rejeitada(tmp_path):
 
 
 def test_usuario_sessao_carrega_as_permissoes():
-    """12/10: o dict da sessão inclui acesso_glosa; 06/11: inclui acesso_ponto."""
-    d = auth._usuario_sessao({"login": "leo", "admin": 1,
-                              "acesso_contas_receber": 0, "acesso_glosa": 1,
-                              "acesso_ponto": 0})
+    """12/10: o dict da sessão inclui acesso_glosa; 06/11: acesso_ponto;
+    09/12: PF, DACM, Conciliador, Contratos e Auditoria também são permissões
+    próprias e precisam ir para a sessão."""
+    d = auth._usuario_sessao({
+        "login": "leo", "admin": 1,
+        "acesso_pf": 1, "acesso_contas_receber": 0, "acesso_glosa": 1,
+        "acesso_dacm": 0, "acesso_conciliador": 0, "acesso_ponto": 0,
+        "acesso_contratos": 1, "acesso_auditoria": 0,
+    })
     assert d == {"login": "leo", "admin": True,
-                 "acesso_contas_receber": False, "acesso_glosa": True,
-                 "acesso_ponto": False}
+                 "acesso_pf": True, "acesso_contas_receber": False,
+                 "acesso_glosa": True, "acesso_dacm": False,
+                 "acesso_conciliador": False, "acesso_ponto": False,
+                 "acesso_contratos": True, "acesso_auditoria": False}
 
 
 def _fake_st(monkeypatch, session_state):

@@ -37,11 +37,15 @@ def test_admin_acessos_plataformas_lista_as_cinco():
 
 def test_admin_acessos_plataformas_um_botao_e_flags_novas():
     """Um único 'Salvar acessos' e as marcas de DACM/Conciliador são
-    gravadas pelas funções novas do banco; o PF fica travado e marcado."""
+    gravadas pelas funções novas do banco. Desde 09/12 o PF também é uma
+    permissão opt-in: o admin aparece marcado e travado, os demais são
+    livres para o administrador escolher."""
     assert 'st.form_submit_button("Salvar acessos"' in FONTE
     assert "definir_acesso_dacm" in FONTE
     assert "definir_acesso_conciliador" in FONTE
-    assert "value=True, disabled=True" in FONTE  # PF travado (e admin)
+    assert "definir_acesso_pf" in FONTE
+    assert "disabled=eh_admin" in FONTE
+    assert "value=True if eh_admin" in FONTE
 
 
 def test_admin_acessos_plataformas_inclui_ponto():

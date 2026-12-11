@@ -27,8 +27,22 @@ def test_portal_botao_pf_tertiary_igual_aos_outros_cards():
 
 
 def test_portal_link_dacm_externo_sem_borda():
-    assert "https://nexflow.ia.br/dacm/" in FONTE
+    assert "https://nexflow.ia.br/dacm/login" in FONTE
+    assert 'url="https://nexflow.ia.br/dacm/"' not in FONTE
     assert 'type="tertiary"' in FONTE
+
+
+def test_portal_cards_sensiveis_vao_pela_confirmacao_de_senha():
+    """10/12 (a pedido do Leonardo): todos os cartões de plataforma apontam
+    para a tela de login do app (/login; Contratos e Auditoria usam /entrar),
+    que sempre pede a senha do portal. O link direto para a raiz abria sem
+    confirmação quando já havia sessão de 8 horas."""
+    for caminho in ("contratos/entrar", "auditoria/entrar",
+                    "dacm/login", "conciliador/login",
+                    "glosa/login", "cobranca/login"):
+        assert f"https://nexflow.ia.br/{caminho}" in FONTE
+    for raiz in ("dacm", "conciliador", "glosa", "cobranca"):
+        assert f'url="https://nexflow.ia.br/{raiz}/"' not in FONTE
 
 
 def test_portal_css_sem_esticamento_das_caixas():
@@ -42,7 +56,7 @@ def test_portal_card_recursos_glosa_condicionado_abaixo_do_pf():
     """Pedido do Leonardo (02/10): card do Recursos de Glosa visível só para
     quem tem o acesso marcado (ou admin), na coluna do card do PF (abaixo)."""
     assert "Recursos de Glosa" in FONTE
-    assert "https://nexflow.ia.br/glosa/" in FONTE
+    assert "https://nexflow.ia.br/glosa/login" in FONTE
     assert 'usuario.get("admin")' in FONTE
     assert 'usuario.get("acesso_glosa")' in FONTE
     assert FONTE.index("Abrir Atualização PF") < FONTE.index("Abrir Recursos de Glosa")

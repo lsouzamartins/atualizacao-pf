@@ -15,6 +15,7 @@ Revisão: Claude Code (Anthropic) · 28/07/2026 · migrada para app_pages/ em 19
 import os
 import io
 import shutil
+import subprocess
 from uuid import uuid4
 from datetime import datetime
 from contextlib import redirect_stdout, redirect_stderr
@@ -77,6 +78,12 @@ PASTA_ERROS = _caminhos["erros"]
 PASTA_LOGS = _caminhos["logs"]
 PASTA_UPLOADS = os.path.join(PASTA_RAIZ, "uploads")
 XLSX_HIAS_BASE = base_pf.caminho_base()
+
+# A Cobrança usa os mesmos relatórios (WPD-26 + Não Identificado). Depois de
+# uma execução bem-sucedida do PF, o mesmo par é importado nela por este CLI.
+COBRANCA_PY = "/opt/cobranca/venv/bin/python"
+COBRANCA_CLI = "/opt/cobranca/importar_cli.py"
+COBRANCA_DB = "/opt/cobranca/dados/cobranca.db"
 
 
 # ==============================================================================
@@ -159,6 +166,13 @@ with col_acoes:
         icon=":material/play_arrow:",
         disabled=btn_desabilitado,
         width="stretch",
+    )
+    atualizar_cobranca = st.checkbox(
+        "Atualizar também a Plataforma de Cobrança com estes relatórios",
+        value=True,
+        key="upd_cobranca",
+        help="Usa os mesmos WPD-26 e Não Identificado. A Cobrança faz carga "
+             "acumulativa (upsert) e não apaga o Acompanhamento.",
     )
 
 with col_status:
@@ -289,7 +303,8 @@ if executar and not st.session_state.em_andamento:
         sucesso = False
 
     finally:
-        shutil.rmtree(pasta_sessao, ignore_errors=True)
+        if not sucesso:
+            shutil.rmtree(pasta_sessao, ignore_errors=True)
         st.session_state.em_andamento = False
 
     if sucesso:
@@ -312,6 +327,34 @@ if executar and not st.session_state.em_andamento:
         except Exception as e:
             print(f"[AVISO] Processamento OK, mas falha ao gravar no banco: {e}")
             st.warning(f"Processamento OK, mas falha ao gravar no banco: {e}")
+
+        # Mesmos dois relatórios alimentam a Plataforma de Cobrança. A carga
+        # é acumulativa (upsert) e o Acompanhamento não é apagado.
+        if atualizar_cobranca:
+            if not (os.path.exists(COBRANCA_PY) and os.path.exists(COBRANCA_CLI)):
+                print("[AVISO] Plataforma de Cobrança não encontrada nesta "
+                      "máquina; não atualizei a Cobrança.")
+            else:
+                try:
+                    processo = subprocess.run(
+                        [COBRANCA_PY, COBRANCA_CLI, xls_wpd,
+                         xls_nao_identificado, COBRANCA_DB],
+                        capture_output=True, text=True, timeout=180)
+                    if processo.returncode == 0:
+                        print("✅ Cobrança atualizada: " +
+                              processo.stdout.strip())
+                    else:
+                        msg = (processo.stderr or processo.stdout
+                               or "erro desconhecido").strip()
+                        print("[AVISO] Cobrança não atualizada: " + msg[:800])
+                        st.warning(
+                            "PF atualizado, mas a Cobrança não: " + msg[:300])
+                except Exception as e_cob:
+                    print(f"[AVISO] Cobrança não atualizada: "
+                          f"{type(e_cob).__name__}: {e_cob}")
+                    st.warning(f"PF atualizado, mas a Cobrança não: {e_cob}")
+
+        shutil.rmtree(pasta_sessao, ignore_errors=True)
 
     # A conexão só é fechada aqui, DEPOIS da gravação do resultado
     if conn is not None:

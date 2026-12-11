@@ -45,9 +45,14 @@ def _usuario_sessao(usuario) -> dict:
     """
     return {"login": usuario["login"],
             "admin": bool(usuario["admin"]),
+            "acesso_pf": bool(usuario["acesso_pf"]),
             "acesso_contas_receber": bool(usuario["acesso_contas_receber"]),
             "acesso_glosa": bool(usuario["acesso_glosa"]),
-            "acesso_ponto": bool(usuario["acesso_ponto"])}
+            "acesso_dacm": bool(usuario["acesso_dacm"]),
+            "acesso_conciliador": bool(usuario["acesso_conciliador"]),
+            "acesso_ponto": bool(usuario["acesso_ponto"]),
+            "acesso_contratos": bool(usuario["acesso_contratos"]),
+            "acesso_auditoria": bool(usuario["acesso_auditoria"])}
 
 
 def _avatar_login(login_digitado):
@@ -176,8 +181,12 @@ def exigir_login():
     # Rodapé da tela de login: mesmo crédito padrão do app (13/09, a pedido —
     # 'deixa todas iguais'). Desde 12/10 o texto vem de ui_comum.VERSAO
     # (fonte única) — quando a versão sobe, o login acompanha.
-    st.markdown(f'<div class="login-rodape">{VERSAO}</div>',
-                unsafe_allow_html=True)
+    st.markdown(
+        f'<div class="login-rodape">{VERSAO}<br>'
+        'Ambiente restrito. Dados pessoais e de saúde tratados conforme a LGPD '
+        '(Lei nº 13.709/2018).</div>',
+        unsafe_allow_html=True,
+    )
     st.stop()
 
 
