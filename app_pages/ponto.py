@@ -100,6 +100,41 @@ def _hora_de(texto):
     return time(int(horas), int(minutos))
 
 
+def _hora_texto(valor):
+    """Time (do banco) ou texto -> 'HH:MM' para o campo de digitação."""
+    if valor is None:
+        return ""
+    if isinstance(valor, time):
+        return valor.strftime("%H:%M")
+    return str(valor).strip()
+
+
+def _texto_para_hora(texto):
+    """Aceita '8:00', '08:00' e '0800'; vazio -> None; inválido -> ValueError."""
+    texto = (texto or "").strip().replace("h", ":").replace("H", ":") \
+        .replace(".", ":")
+    if not texto:
+        return None
+    if ":" in texto:
+        partes = texto.split(":")
+        if len(partes) != 2:
+            raise ValueError("hora inválida")
+        horas, minutos = partes
+    elif len(texto) == 3:
+        horas, minutos = texto[0], texto[1:]
+    elif len(texto) == 4:
+        horas, minutos = texto[:2], texto[2:]
+    else:
+        raise ValueError("hora inválida")
+    try:
+        horas, minutos = int(horas), int(minutos)
+    except ValueError as erro:
+        raise ValueError("hora inválida") from erro
+    if not (0 <= horas <= 23 and 0 <= minutos <= 59):
+        raise ValueError("hora inválida")
+    return time(horas, minutos)
+
+
 def _anos_disponiveis(registros, hoje):
     """Anos oferecidos no seletor: em volta de hoje e os que já têm ponto."""
     anos = {hoje.year - 1, hoje.year, hoje.year + 1}
@@ -609,9 +644,9 @@ with st.expander("Lançar/editar ponto", expanded=not registros):
             registro = mapa.get(data_escolhida) or {}
             st.session_state["ponto_form_tipo"] = TIPOS_PARA_ROTULO.get(
                 registro.get("tipo", "trabalho"), "Trabalho")
-            st.session_state["ponto_form_entrada"] = _hora_de(
+            st.session_state["ponto_form_entrada"] = _hora_texto(
                 registro.get("entrada"))
-            st.session_state["ponto_form_saida"] = _hora_de(
+            st.session_state["ponto_form_saida"] = _hora_texto(
                 registro.get("saida"))
             st.session_state["ponto_form_obs"] = (
                 registro.get("observacao") or "")
@@ -636,23 +671,43 @@ with st.expander("Lançar/editar ponto", expanded=not registros):
         if rotulo_tipo != "Trabalho":
             st.caption("Horários indisponíveis nesta situação. "
                        "Para lançar entrada/saída, escolha **Trabalho**.")
+        # Campo de texto em vez do seletor de 1.440 horários: o usuário digita
+        # "08:00" direto (o combobox antigo abria uma lista enorme e travava
+        # quem não sabia que dava para digitar).
+        for chave_hora in ("ponto_form_entrada", "ponto_form_saida"):
+            if not isinstance(st.session_state.get(chave_hora), str):
+                st.session_state[chave_hora] = _hora_texto(
+                    st.session_state.get(chave_hora))
         with st.form("ponto_manual"):
-            entrada = st.time_input("Entrada", key="ponto_form_entrada",
-                                    step=60, disabled=rotulo_tipo != "Trabalho")
-            saida = st.time_input("Saída", key="ponto_form_saida", step=60,
-                                  disabled=rotulo_tipo != "Trabalho")
+            entrada_txt = st.text_input(
+                "Entrada", key="ponto_form_entrada", placeholder="HH:mm",
+                max_chars=5, disabled=rotulo_tipo != "Trabalho",
+                help="Digite no formato HH:mm, por exemplo 08:00.")
+            saida_txt = st.text_input(
+                "Saída", key="ponto_form_saida", placeholder="HH:mm",
+                max_chars=5, disabled=rotulo_tipo != "Trabalho",
+                help="Digite no formato HH:mm, por exemplo 17:00.")
             observacao = st.text_input("Observação", key="ponto_form_obs")
             salvar = st.form_submit_button("Salvar", type="primary")
         if salvar:
             tipo = ROTULOS_PARA_TIPO[rotulo_tipo]
-            if tipo == "trabalho" and entrada is None and saida is None:
-                st.error("Informe a entrada e/ou a saída do dia.")
-            elif (tipo == "trabalho" and entrada is not None
-                  and saida is not None and saida <= entrada):
-                st.error("A saída deve ser maior que a entrada.")
+            try:
+                entrada = (_texto_para_hora(entrada_txt)
+                           if tipo == "trabalho" else None)
+                saida = (_texto_para_hora(saida_txt)
+                         if tipo == "trabalho" else None)
+            except ValueError:
+                st.error("Hora inválida. Digite no formato HH:mm, "
+                         "por exemplo 08:00.")
             else:
-                _salvar_manual(data_escolhida, tipo, entrada, saida,
-                               observacao, usuario["login"], dono)
+                if tipo == "trabalho" and entrada is None and saida is None:
+                    st.error("Informe a entrada e/ou a saída do dia.")
+                elif (tipo == "trabalho" and entrada is not None
+                      and saida is not None and saida <= entrada):
+                    st.error("A saída deve ser maior que a entrada.")
+                else:
+                    _salvar_manual(data_escolhida, tipo, entrada, saida,
+                                   observacao, usuario["login"], dono)
         confirmar = st.checkbox("Confirmo excluir o dia selecionado",
                                 key="ponto_excluir_confirmar",
                                 disabled=data_escolhida not in mapa)

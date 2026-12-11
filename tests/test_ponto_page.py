@@ -1,5 +1,5 @@
 """Testes da página Ponto — fonte e fumaça com AppTest."""
-from datetime import date, time
+from datetime import date
 from pathlib import Path
 
 import banco
@@ -101,8 +101,8 @@ def test_dia_trabalho_sem_horas_permite_preencher(tmp_path, monkeypatch):
     assert not at.exception
     _escolher_data(at, "ponto_form_data", 10, "Dezembro", 2026)
     assert at.selectbox(key="ponto_form_tipo").value == "Trabalho"
-    at.time_input(key="ponto_form_entrada").set_value(time(8, 0))
-    at.time_input(key="ponto_form_saida").set_value(time(17, 0))
+    at.text_input(key="ponto_form_entrada").set_value("08:00")
+    at.text_input(key="ponto_form_saida").set_value("17:00")
     at.run()
     next(b for b in at.button if b.label == "Salvar").click()
     at.run()
@@ -132,15 +132,15 @@ def test_trocar_data_reseta_confirmacao_de_exclusao(tmp_path, monkeypatch):
 def test_salvar_dia_especial_zera_horarios_do_formulario(tmp_path, monkeypatch):
     """Salvar Férias/Feriado/Atestado grava o dia sem horário no banco; o
     rerun precisa recarregar o formulário (entrada/saída vazias) em vez de
-    manter os horários antigos nos time_inputs desabilitados."""
+    manter os horários antigos nos campos de hora desabilitados."""
     at = _app(tmp_path, monkeypatch, registros=[
         {"data": date(2026, 11, 3), "entrada": "08:00", "saida": "18:00"},
     ])
     at.run()
     assert not at.exception
     _escolher_data(at, "ponto_form_data", 3, "Novembro", 2026)
-    # O sync carregou os horários do banco para os time_inputs.
-    assert at.time_input(key="ponto_form_entrada").value == time(8, 0)
+    # O sync carregou os horários do banco para os campos de hora.
+    assert at.text_input(key="ponto_form_entrada").value == "08:00"
     at.selectbox(key="ponto_form_tipo").select("Férias")
     at.run()
     salvar = next(b for b in at.button if b.label == "Salvar")
@@ -149,8 +149,8 @@ def test_salvar_dia_especial_zera_horarios_do_formulario(tmp_path, monkeypatch):
     assert not at.exception
     assert any("salvo" in s.value for s in at.success)
     assert at.selectbox(key="ponto_form_tipo").value == "Férias"
-    assert at.time_input(key="ponto_form_entrada").value is None
-    assert at.time_input(key="ponto_form_saida").value is None
+    assert at.text_input(key="ponto_form_entrada").value == ""
+    assert at.text_input(key="ponto_form_saida").value == ""
 
 
 def test_pagina_com_dados_mostra_calendario(tmp_path, monkeypatch):
@@ -243,8 +243,8 @@ def test_admin_salva_dia_no_ponto_da_pessoa_escolhida(tmp_path, monkeypatch):
     at.selectbox(key="ponto_pessoa").set_value("ana")
     at.run()
     _escolher_data(at, "ponto_form_data", 3, "Novembro", 2026)
-    at.time_input(key="ponto_form_entrada").set_value(time(8, 0))
-    at.time_input(key="ponto_form_saida").set_value(time(17, 0))
+    at.text_input(key="ponto_form_entrada").set_value("08:00")
+    at.text_input(key="ponto_form_saida").set_value("17:00")
     at.run()
     next(b for b in at.button if b.label == "Salvar").click()
     at.run()
@@ -292,3 +292,21 @@ def test_lancar_periodo_marca_dias_uteis_de_ferias(tmp_path, monkeypatch):
     assert len(registros) == 21  # dias úteis de novembro/2026
     assert all(r["tipo"] == "ferias" for r in registros)
     assert all(r["data"].weekday() < 5 for r in registros)
+
+
+def test_hora_invalida_nao_salva(tmp_path, monkeypatch):
+    """Campo de texto: '25:00' não pode virar registro; o formulário avisa."""
+    at = _app(tmp_path, monkeypatch)
+    at.run()
+    _escolher_data(at, "ponto_form_data", 3, "Novembro", 2026)
+    at.text_input(key="ponto_form_entrada").set_value("25:00")
+    at.run()
+    next(b for b in at.button if b.label == "Salvar").click()
+    at.run()
+    assert not at.exception
+    assert any("Hora inválida" in e.value for e in at.error)
+    conn = banco.conectar(str(tmp_path / "pf.db"))
+    try:
+        assert banco.registros_ponto(conn, "leo") == []
+    finally:
+        conn.close()
