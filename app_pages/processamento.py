@@ -27,7 +27,7 @@ import banco
 import base_pf
 import conferencia
 
-from ui_comum import icone, pastas, VERSAO
+from ui_comum import RODAPE_HTML, icone, pastas, VERSAO
 from core import (
     salvar_log_erro,
     salvar_log_execucao,
@@ -408,7 +408,7 @@ if executar and not st.session_state.em_andamento:
                                file_name=os.path.basename(xlsx_hias_final),
                                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                                type="primary")
-    st.markdown(f'<div class="app-footer">{VERSAO}</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="app-footer">{RODAPE_HTML}</div>', unsafe_allow_html=True)
 
 elif st.session_state.ultimo_log:
     st.divider()
@@ -418,7 +418,7 @@ elif st.session_state.ultimo_log:
     else:
         st.error("Última execução concluída com erro.")
     _render_log(st.session_state.ultimo_log)
-    st.markdown(f'<div class="app-footer">{VERSAO}</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="app-footer">{RODAPE_HTML}</div>', unsafe_allow_html=True)
 
 else:
     st.divider()
@@ -445,4 +445,4 @@ else:
         </p>
     </div>
     """, unsafe_allow_html=True)
-    st.markdown(f'<div class="app-footer">{VERSAO}</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="app-footer">{RODAPE_HTML}</div>', unsafe_allow_html=True)

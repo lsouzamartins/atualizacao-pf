@@ -3,7 +3,7 @@ import os
 import pandas as pd
 import streamlit as st
 import banco
-from ui_comum import (icone, formatar_brl, formatar_data_br,
+from ui_comum import (RODAPE_HTML, icone, formatar_brl, formatar_data_br,
                       formatar_data_hora_br, pastas, VERSAO)
 
 st.markdown(f"### {icone('calendar', 20, '#1C5A8A')} Histórico", unsafe_allow_html=True)
@@ -137,4 +137,4 @@ else:
                 mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                 key=f"dl_{eid}_{nome}")
 
-st.markdown(f'<div class="app-footer">{VERSAO}</div>', unsafe_allow_html=True)
+st.markdown(f'<div class="app-footer">{RODAPE_HTML}</div>', unsafe_allow_html=True)

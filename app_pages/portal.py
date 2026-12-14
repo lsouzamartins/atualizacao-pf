@@ -1,7 +1,7 @@
 """PÁGINA: INÍCIO — portal com os sistemas disponíveis ao usuário."""
 import streamlit as st
 
-from ui_comum import icone, VERSAO
+from ui_comum import icone, RODAPE_HTML, VERSAO
 
 st.markdown(f"### {icone('home', 20, '#1C5A8A')} SISTEMAS INTEGRADOS", unsafe_allow_html=True)
 st.caption("Você tem acesso a mais de um sistema. Selecione onde quer trabalhar.")
@@ -114,8 +114,6 @@ if not algum:
             "Fale com o administrador do NexFlow.")
 
 st.markdown(
-    f'<div class="app-footer">{VERSAO}<br>'
-    'Dados pessoais e de saúde tratados conforme a LGPD (Lei nº 13.709/2018). '
-    'Consulte a aba <strong>Privacidade</strong> para o aviso completo.</div>',
+    f'<div class="app-footer">{RODAPE_HTML}</div>',
     unsafe_allow_html=True,
 )

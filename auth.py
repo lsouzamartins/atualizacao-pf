@@ -6,11 +6,13 @@ Contas individuais (bcrypt), sessão por aba (st.session_state),
 "Manter conectado": cookie pf_sessao (token de 7 dias, só hash no banco).
 ==============================================================================
 """
+from urllib.parse import quote
+
 import streamlit as st
 
 import banco
 import fotos
-from ui_comum import injetar_css_login, PASTA_FOTOS, VERSAO
+from ui_comum import injetar_css_login, PASTA_FOTOS, RODAPE_HTML, VERSAO
 
 NOME_COOKIE = "pf_sessao"
 
@@ -121,6 +123,9 @@ def exigir_login():
     # no lugar do nome antigo do app.
     st.markdown('<div class="login-titulo-pagina">Acesso ao sistema</div>',
                 unsafe_allow_html=True)
+    login_lembrado = st.context.cookies.get("pf_ultimo_login", "")
+    if "login_usuario" not in st.session_state and login_lembrado:
+        st.session_state["login_usuario"] = login_lembrado
     _, col_centro, _ = st.columns([1, 2, 1], vertical_alignment="center")
     with col_centro:
         # Cartão do login: st.container(border=True) é o único wrapper que de
@@ -182,9 +187,7 @@ def exigir_login():
     # 'deixa todas iguais'). Desde 12/10 o texto vem de ui_comum.VERSAO
     # (fonte única) — quando a versão sobe, o login acompanha.
     st.markdown(
-        f'<div class="login-rodape">{VERSAO}<br>'
-        'Ambiente restrito. Dados pessoais e de saúde tratados conforme a LGPD '
-        '(Lei nº 13.709/2018).</div>',
+        f'<div class="login-rodape">{RODAPE_HTML}</div>',
         unsafe_allow_html=True,
     )
     st.stop()
@@ -213,8 +216,14 @@ def manter_cookie_sessao():
     if not token:
         return
     lembrar = st.session_state.get("lembrar_sessao", False)
+    scripts = [script_cookie_sessao(token if lembrar else None)]
+    login = (st.session_state.get("usuario") or {}).get("login") or ""
+    if login:
+        scripts.append(
+            f'document.cookie = "pf_ultimo_login={quote(str(login))}; '
+            'max-age=31536000; path=/; SameSite=Lax; Secure";')
     st.components.v1.html(
-        f"<script>{script_cookie_sessao(token if lembrar else None)}</script>",
+        f"<script>{''.join(scripts)}</script>",
         height=0, width=0,
     )
 

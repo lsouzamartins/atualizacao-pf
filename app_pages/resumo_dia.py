@@ -13,7 +13,7 @@ import streamlit as st
 
 import banco
 
-from ui_comum import icone, formatar_brl, formatar_data_br, VERSAO
+from ui_comum import RODAPE_HTML, icone, formatar_brl, formatar_data_br, VERSAO
 
 # ---------------------------------------------------------------------------
 # MAPEAMENTO DAS COLUNAS DO BANCO → RÓTULOS DA TELA
@@ -88,4 +88,4 @@ st.dataframe(tabela, hide_index=True)
 num_convenios = len(df_por_convenio)
 st.caption(f"{num_convenios} convênio{'s' if num_convenios != 1 else ''} com lançamentos no dia.")
 
-st.markdown(f'<div class="app-footer">{VERSAO}</div>', unsafe_allow_html=True)
+st.markdown(f'<div class="app-footer">{RODAPE_HTML}</div>', unsafe_allow_html=True)

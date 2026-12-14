@@ -1,7 +1,7 @@
 """PÁGINA: COMO FUNCIONA — guia do portal e das plataformas NexFlow."""
 import streamlit as st
 
-from ui_comum import VERSAO
+from ui_comum import RODAPE_HTML, VERSAO
 
 st.markdown("### Como funciona o portal NexFlow")
 st.caption("Guia rápido das plataformas e do que cada uma faz")
@@ -52,4 +52,4 @@ Cada uma abre em sua própria tela e tem o botão **Como funciona** no topo:
   conforme a LGPD (Lei nº 13.709/2018).
 """)
 
-st.markdown(f'<div class="app-footer">{VERSAO}</div>', unsafe_allow_html=True)
+st.markdown(f'<div class="app-footer">{RODAPE_HTML}</div>', unsafe_allow_html=True)

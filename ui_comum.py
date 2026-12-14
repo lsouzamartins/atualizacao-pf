@@ -16,6 +16,9 @@ from core import obter_pasta_raiz, garantir_pastas
 
 
 VERSAO = "Desenvolvedor: Leonardo Martins · Revisado por Claude Code (Anthropic) · V 12.2026.1210 · Streamlit + Lucide"
+TEXTO_LGPD = ("Dados pessoais e de saúde tratados conforme a LGPD (Lei nº 13.709/2018). "
+              "Consulte a aba <strong>Privacidade</strong> para o aviso completo.")
+RODAPE_HTML = f"{VERSAO}<br>{TEXTO_LGPD}"
 
 # ---------------------------------------------------------------------------
 # CAMINHOS PRINCIPAIS

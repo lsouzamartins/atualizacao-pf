@@ -6,7 +6,7 @@ import streamlit as st
 
 import banco
 import fotos
-from ui_comum import icone, VERSAO, pastas, formatar_data_br
+from ui_comum import RODAPE_HTML, icone, VERSAO, pastas, formatar_data_br
 
 if not st.session_state.get("usuario", {}).get("admin"):
     st.error("Acesso restrito ao administrador.")
@@ -264,4 +264,4 @@ if st.button("Baixar backup (.db)"):
     st.download_button("Baixar agora", data=dados,
                        file_name="pf-backup.db", mime="application/octet-stream")
 conn.close()
-st.markdown(f'<div class="app-footer">{VERSAO}</div>', unsafe_allow_html=True)
+st.markdown(f'<div class="app-footer">{RODAPE_HTML}</div>', unsafe_allow_html=True)

@@ -6,7 +6,7 @@ controladora antes de qualquer divulgação externa.
 """
 import streamlit as st
 
-from ui_comum import VERSAO
+from ui_comum import RODAPE_HTML, VERSAO
 
 ATUALIZADO = "09/12/2026"
 VERSAO_AVISO = "1.0"
@@ -134,4 +134,4 @@ st.caption(
     "dirigidas ao Encarregado de Dados (DPO) da Instituição."
 )
 
-st.markdown(f'<div class="app-footer">{VERSAO}</div>', unsafe_allow_html=True)
+st.markdown(f'<div class="app-footer">{RODAPE_HTML}</div>', unsafe_allow_html=True)

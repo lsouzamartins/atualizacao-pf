@@ -10,7 +10,7 @@ import streamlit as st
 
 import banco
 import ponto_core
-from ui_comum import VERSAO, formatar_data_br, formatar_data_hora_br, icone
+from ui_comum import RODAPE_HTML, VERSAO, formatar_data_br, formatar_data_hora_br, icone
 
 MESES_NOMES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
                "Julho", "Agosto", "Setembro", "Outubro", "Novembro",
@@ -754,4 +754,4 @@ with st.expander("Importar nova planilha", expanded=not registros):
     else:
         st.caption("Nenhum envio registrado.")
 
-st.markdown(f'<div class="app-footer">{VERSAO}</div>', unsafe_allow_html=True)
+st.markdown(f'<div class="app-footer">{RODAPE_HTML}</div>', unsafe_allow_html=True)
