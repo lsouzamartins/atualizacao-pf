@@ -30,7 +30,7 @@ def _serial(d):
     return (d - ie.SERIAL_EPOCA).days
 
 
-def _row(n, remessa, conv_idx, venc, baixa=None):
+def _row(n, remessa, conv_idx, venc, baixa=None, formula_attr=""):
     """Linha da BD1 com o essencial: A remessa, C emissão, D vencimento,
     F baixa (vazia quando None), H convênio e as fórmulas R/V."""
     cel_baixa = (f'<c r="F{n}" s="56"><v>{_serial(baixa)}</v></c>'
@@ -42,7 +42,7 @@ def _row(n, remessa, conv_idx, venc, baixa=None):
             f'<c r="D{n}" s="56"><v>{_serial(venc)}</v></c>'
             + cel_baixa
             + f'<c r="H{n}" s="14" t="s"><v>{conv_idx}</v></c>'
-            f'<c r="R{n}" s="32"><f>SUMIFS(L{n},D{n},"&lt;"&amp;TODAY(),F{n},"")</f><v>0</v></c>'
+            f'<c r="R{n}" s="32"><f{formula_attr}>SUMIFS(L{n},D{n},"&lt;"&amp;TODAY(),F{n},"")</f><v>0</v></c>'
             f'<c r="V{n}" s="34" t="str"><f>IF(RIGHT(A{n},3)="(R)","Recurso","Comum")</f>'
             '<v>Comum</v></c>'
             '</row>')
@@ -88,6 +88,22 @@ def test_remove_ausente_sem_baixa_a_partir_do_corte():
     assert 'IF(RIGHT(A3,3)' in texto
     # a antiga linha 5 virou 4
     assert '<c r="A4"><v>900004</v></c>' in texto
+
+
+def test_remove_ausente_renumera_formula_com_atributo_ca():
+    """O Excel grava <f ca="1"> nas fórmulas com TODAY(); a renumeração
+    precisa atualizar os refs internos preservando o atributo (caso real da
+    remessa 150902, 14/12/2026)."""
+    strings = ie._StringsCompartilhadas(_sst(["Remessa"]))
+    xml = _xml_bd1([
+        _row(2, 900001, 0, date(2026, 11, 20)),                        # REMOVE
+        _row(3, 900002, 0, date(2026, 11, 20), formula_attr=' ca="1"'),
+    ])
+    texto, fim, removidas = ie._remover_ausentes_bd1(xml, _wpd([900002]), strings)
+    assert removidas == ["900001"]
+    assert fim == 2
+    assert '<f ca="1">SUMIFS(L2,D2' in texto
+    assert "L3,D3" not in texto and "F3," not in texto
 
 
 def test_sem_ausentes_devolve_none():

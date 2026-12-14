@@ -564,9 +564,13 @@ def _editar_bd1(xml_bd1: str, novas: pd.DataFrame, strings) -> tuple | None:
                 lambda r2: (f"{r2.group(1)}{int(r2.group(2)) + k}"
                             if r2.group(1) in _COLS_FORMULA else r2.group(0)),
                 fm.group(2))
-            return fm.group(1) + interno + fm.group(3)
+            return f"<f{fm.group(1) or ''}>{interno}</f>"
 
-        corpo = re.sub(r"(<f>)(.*?)(</f>)", _renum_f, corpo)
+        # Fórmulas com atributos (ex.: <f ca="1"> que o Excel grava em
+        # TODAY()) também precisam ser renumeradas. O padrão exclui tags
+        # self-closing (<f .../>) para não engolir as células seguintes.
+        corpo = re.sub(r'<f([^>]*[^/])?>(.*?)</f>', _renum_f, corpo,
+                       flags=re.DOTALL)
         return f'<row r="{num + k}"{m.group(2)}>{corpo}</row>'
 
     texto = re.sub(r'<row r="(\d+)"([^>]*)>(.*?)</row>', _renum_row, xml_bd1,
@@ -866,9 +870,13 @@ def _remover_ausentes_bd1(xml_bd1: str, df_wpd: pd.DataFrame, strings,
                 lambda r2: (f"{r2.group(1)}{int(r2.group(2)) + k}"
                             if r2.group(1) in _COLS_FORMULA else r2.group(0)),
                 fm.group(2))
-            return fm.group(1) + interno + fm.group(3)
+            return f"<f{fm.group(1) or ''}>{interno}</f>"
 
-        corpo = re.sub(r"(<f>)(.*?)(</f>)", _renum_f, corpo)
+        # Fórmulas com atributos (ex.: <f ca="1"> que o Excel grava em
+        # TODAY()) também precisam ser renumeradas. O padrão exclui tags
+        # self-closing (<f .../>) para não engolir as células seguintes.
+        corpo = re.sub(r'<f([^>]*[^/])?>(.*?)</f>', _renum_f, corpo,
+                       flags=re.DOTALL)
         return f'<row r="{num + k}"{m.group(2)}>{corpo}</row>'
 
     texto = re.sub(r'<row r="(\d+)"([^>]*)>(.*?)</row>', _renum_row,

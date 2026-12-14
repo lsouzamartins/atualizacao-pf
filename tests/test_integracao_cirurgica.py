@@ -229,6 +229,51 @@ def test_editar_bd1_insere_novas_junto_do_convenio():
     assert 'ref="A1:V5"' in xml_novo
 
 
+def test_editar_bd1_renumera_formula_com_atributo_ca():
+    """Inserção no meio da BD1 também renumera fórmulas com atributos
+    (<f ca="1">), preservando o atributo e o texto da fórmula."""
+    s = ie._StringsCompartilhadas(_sst(["CAB", "AMIL", "GEAP"]))
+    SER_2026 = (date(2026, 1, 2) - ie.SERIAL_EPOCA).days
+
+    def row_base(n, conv_idx):
+        return (f'<row r="{n}"><c r="A{n}"><v>{n}</v></c>'
+                f'<c r="B{n}" s="55"><v>1</v></c>'
+                f'<c r="C{n}" s="57"><v>{SER_2026}</v></c>'
+                f'<c r="H{n}" s="14" t="s"><v>{conv_idx}</v></c>')
+
+    row2 = (row_base(2, 1)
+            + '<c r="R2" s="35"><f ca="1">SUMIFS(L2,D2,"&lt;"&amp;TODAY(),F2,"")</f><v>0</v></c></row>')
+    row3 = (row_base(3, 2)
+            + '<c r="R3" s="35"><f ca="1">SUMIFS(L3,D3,"&lt;"&amp;TODAY(),F3,"")</f><v>0</v></c></row>')
+    xml = (DECL
+           + '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+           + '<dimension ref="A1:V3"/>'
+           + '<sheetData>'
+           + '<row r="1"><c r="A1" t="s"><v>0</v></c></row>'
+           + row2 + row3
+           + '</sheetData></worksheet>')
+    novas = pd.DataFrame({
+        "Remessa": [101], "Protocolo": [1],
+        "Emissão": [datetime(2026, 1, 1)],
+        "Vencimento": [datetime(2026, 2, 1)],
+        "Entrega": [None], "Baixa": [None],
+        "Nota Fiscal": [None], "Convênio": ["AMIL"],
+        "Faturado": [10.0], "Valor Pago": [10.0], "Valor ISS": [0.0],
+        "Vlr Guia": [10.0], "% Pré-glosa": [0.0], "Valor Glosa": [0.0],
+        "% Glosa": [0.0], "Atraso": [0.0], "Faturas": [1.0],
+    })
+    xml_novo, fim, refs, posicoes = ie._editar_bd1(xml, novas, s)
+    assert fim == 4
+    linhas = {int(n): corpo for n, corpo in
+              re.findall(r'<row r="(\d+)">(.*?)</row>', xml_novo, re.S)}
+    # a antiga GEAP (linha 3) foi deslocada para 4 e manteve o ca="1"
+    assert '<f ca="1">SUMIFS(L4,D4' in linhas[4]
+    assert 'F4,' in linhas[4]
+    assert '<f>=SUMIFS(L3,D3' in linhas[3]   # nova linha AMIL
+    # a AMIL antiga (linha 2) não deslocou
+    assert '<f ca="1">SUMIFS(L2,D2' in linhas[2]
+
+
 def test_linha_bd1_remessa_numerica_sem_string():
     s = ie._StringsCompartilhadas(_sst(["HOSPITAL ABC"]))
     dados = {"Remessa": 200001, "Protocolo": "118-A",  # protocolo string vira t="str"
