@@ -27,11 +27,14 @@ def montar_paginas(acesso_cr, acesso_glosa=False, admin=False, acesso_ponto=Fals
     # autenticado, inclusive quem ainda não tem nenhuma plataforma liberada.
     privacidade = {"path": "app_pages/privacidade.py", "titulo": "Privacidade",
                    "icone": ":material/shield:", "default": False}
+    como_funciona = {"path": "app_pages/como_funciona.py",
+                     "titulo": "Como funciona", "icone": ":material/help:",
+                     "default": False}
 
     if not tem_portal:
         return [{"path": "app_pages/sem_acesso.py", "titulo": "Sem acesso",
                  "icone": ":material/lock:", "default": True},
-                privacidade]
+                privacidade, como_funciona]
 
     base_pf = []
     if acesso_pf or admin:
@@ -63,4 +66,4 @@ def montar_paginas(acesso_cr, acesso_glosa=False, admin=False, acesso_ponto=Fals
     if acesso_ponto or admin:
         paginas.append({"path": "app_pages/ponto.py", "titulo": "Ponto",
                         "icone": ":material/access_time:", "default": False})
-    return paginas + pf + [privacidade]
+    return paginas + pf + [privacidade, como_funciona]

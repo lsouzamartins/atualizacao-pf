@@ -48,9 +48,12 @@ auth.manter_cookie_sessao()
 # ELEMENTOS GLOBAIS (visíveis em todas as páginas)
 # ==============================================================================
 injetar_css()
-col_cab, col_sair = st.columns([6, 1], vertical_alignment="center")
+col_cab, col_como, col_sair = st.columns([6, 1, 1], vertical_alignment="center")
 with col_cab:
     barra_cabecalho()
+with col_como:
+    if st.button("Como funciona", type="tertiary"):
+        st.switch_page("app_pages/como_funciona.py")
 with col_sair:
     auth.sair()
 
