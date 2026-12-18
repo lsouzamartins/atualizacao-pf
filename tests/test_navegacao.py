@@ -79,3 +79,11 @@ def test_ponto_entra_no_nav_com_permissao():
 def test_sem_permissao_ponto_nao_aparece():
     paginas = navegacao.montar_paginas(False)
     assert "Ponto" not in [p["titulo"] for p in paginas]
+
+
+def test_so_acesso_painel_tambem_ganha_o_portal():
+    """17/12/2026: quem tem só o acesso ao Painel de Gestão vê o Início
+    (é onde fica o card do Painel)."""
+    paginas = navegacao.montar_paginas(False, acesso_painel=True)
+    assert [p["titulo"] for p in paginas] == ["Início", "Privacidade", "Como funciona"]
+    assert paginas[0]["default"] is True

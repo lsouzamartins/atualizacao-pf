@@ -73,7 +73,8 @@ paginas = [
         acesso_auditoria=usuario_sessao.get("acesso_auditoria", False),
         acesso_pf=usuario_sessao.get("acesso_pf", False),
         acesso_dacm=usuario_sessao.get("acesso_dacm", False),
-        acesso_conciliador=usuario_sessao.get("acesso_conciliador", False))
+        acesso_conciliador=usuario_sessao.get("acesso_conciliador", False),
+        acesso_painel=usuario_sessao.get("acesso_painel", False))
 ]
 pagina = st.navigation(paginas, position="top")
 pagina.run()

@@ -54,7 +54,8 @@ def _usuario_sessao(usuario) -> dict:
             "acesso_conciliador": bool(usuario["acesso_conciliador"]),
             "acesso_ponto": bool(usuario["acesso_ponto"]),
             "acesso_contratos": bool(usuario["acesso_contratos"]),
-            "acesso_auditoria": bool(usuario["acesso_auditoria"])}
+            "acesso_auditoria": bool(usuario["acesso_auditoria"]),
+            "acesso_painel": bool(usuario["acesso_painel"])}
 
 
 def _avatar_login(login_digitado):

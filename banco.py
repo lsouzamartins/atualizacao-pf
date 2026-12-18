@@ -32,6 +32,7 @@ CREATE TABLE IF NOT EXISTS usuarios (
   acesso_ponto INTEGER NOT NULL DEFAULT 0,
   acesso_contratos INTEGER NOT NULL DEFAULT 0,
   acesso_auditoria INTEGER NOT NULL DEFAULT 0,
+  acesso_painel INTEGER NOT NULL DEFAULT 0,
   falhas_seguidas INTEGER NOT NULL DEFAULT 0,
   bloqueado_ate TEXT,
   criado_em TEXT NOT NULL
@@ -170,7 +171,7 @@ def inicializar_banco(conn):
     conn.executescript(SCHEMA)
     for coluna in ("acesso_pf", "acesso_contas_receber", "acesso_glosa",
                    "acesso_pediu_chegou", "acesso_dacm", "acesso_conciliador",
-                   "acesso_ponto", "acesso_contratos", "acesso_auditoria"):
+                   "acesso_ponto", "acesso_contratos", "acesso_auditoria", "acesso_painel"):
         _garantir_coluna(conn, coluna)
     _migrar_ponto_por_dono(conn)
     conn.commit()
@@ -216,7 +217,7 @@ def listar_usuarios(conn):
     return conn.execute(
         "SELECT id, login, nome, admin, acesso_pf, acesso_contas_receber, "
         "acesso_glosa, acesso_pediu_chegou, acesso_dacm, acesso_conciliador, "
-        "acesso_ponto, acesso_contratos, acesso_auditoria "
+        "acesso_ponto, acesso_contratos, acesso_auditoria, acesso_painel "
         "FROM usuarios ORDER BY login").fetchall()
 
 
@@ -280,6 +281,13 @@ def definir_acesso_contratos(conn, login, valor):
 def definir_acesso_auditoria(conn, login, valor):
     """Liga/desliga o acesso à Auditoria pré-envio no portal."""
     conn.execute("UPDATE usuarios SET acesso_auditoria=? WHERE login=?",
+                 (1 if valor else 0, login))
+    conn.commit()
+
+
+def definir_acesso_painel(conn, login, valor):
+    """Liga/desliga o acesso ao Painel de Gestão no portal."""
+    conn.execute("UPDATE usuarios SET acesso_painel=? WHERE login=?",
                  (1 if valor else 0, login))
     conn.commit()
 

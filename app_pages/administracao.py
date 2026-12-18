@@ -76,23 +76,24 @@ st.markdown(f"#### {icone('layout-dashboard', 18)} Acessos das plataformas",
             unsafe_allow_html=True)
 st.caption("Atualização da Posição Financeira · DACM × FATURAMENTO · "
            "Conciliador de Convênios · Recursos de Glosa · Cobrança · "
-           "Controle de Ponto · Contratos · Auditoria pré-envio. "
+           "Controle de Ponto · Contratos · Auditoria pré-envio · "
+           "Painel de Gestão. "
            "Caixinha marcada = o usuário vê a plataforma no portal. "
            "Nada vem marcado por padrão: você escolhe o que cada usuário "
            "pode abrir. O admin vê tudo. O DACM e o Conciliador têm login "
            "próprio por CPF — a marca guarda o cartão no portal.")
 with st.form("acessos_plataformas"):
-    larguras = [2.2, 1, 1, 1.1, 1, 1.1, 1, 1, 1]
+    larguras = [2.2, 1, 1, 1.1, 1, 1.1, 1, 1, 1, 1]
     cab = st.columns(larguras)
     for col, titulo in zip(cab, ["Usuário", "PF", "DACM", "Conciliador",
                                  "Glosa", "Cobrança", "Ponto", "Contratos",
-                                 "Auditoria"]):
+                                 "Auditoria", "Painel"]):
         col.markdown(f"**{titulo}**")
     acessos = {}
     for row in banco.listar_usuarios(conn):
         login = row["login"]
         eh_admin = bool(row["admin"])
-        u, pf, dacm, conc, glosa, cob, ponto, contr, aud = st.columns(larguras)
+        u, pf, dacm, conc, glosa, cob, ponto, contr, aud, painel = st.columns(larguras)
         u.write(f"{login} ({row['nome']})")
         # Admin vê tudo: caixinhas travadas e marcadas (nada é salvo para ele).
         # Para os demais, nada vem marcado por padrão: o Leonardo escolhe.
@@ -126,6 +127,10 @@ with st.form("acessos_plataformas"):
                                       value=True if eh_admin else bool(row["acesso_auditoria"]),
                                       disabled=eh_admin, key=f"ac_{login}_auditoria",
                                       label_visibility="collapsed"),
+            "painel": painel.checkbox("Painel",
+                                      value=True if eh_admin else bool(row["acesso_painel"]),
+                                      disabled=eh_admin, key=f"ac_{login}_painel",
+                                      label_visibility="collapsed"),
         }
     if st.form_submit_button("Salvar acessos", type="primary"):
         for row in banco.listar_usuarios(conn):
@@ -140,6 +145,7 @@ with st.form("acessos_plataformas"):
             banco.definir_acesso_ponto(conn, row["login"], m["ponto"])
             banco.definir_acesso_contratos(conn, row["login"], m["contratos"])
             banco.definir_acesso_auditoria(conn, row["login"], m["auditoria"])
+            banco.definir_acesso_painel(conn, row["login"], m["painel"])
         st.success("Acessos atualizados.")
         st.rerun()
 

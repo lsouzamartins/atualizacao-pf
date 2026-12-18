@@ -11,7 +11,7 @@ usuário tem QUALQUER acesso próprio e vira a página padrão. As páginas do P
 
 def montar_paginas(acesso_cr, acesso_glosa=False, admin=False, acesso_ponto=False,
                    acesso_contratos=False, acesso_auditoria=False, acesso_pf=False,
-                   acesso_dacm=False, acesso_conciliador=False):
+                   acesso_dacm=False, acesso_conciliador=False, acesso_painel=False):
     """Lista de páginas [{path, titulo, icone, default}] para o st.navigation.
 
     09/12/2026: acesso_pf passou a ser uma permissão como as outras — sem a
@@ -21,7 +21,7 @@ def montar_paginas(acesso_cr, acesso_glosa=False, admin=False, acesso_ponto=Fals
     """
     tem_portal = (acesso_pf or acesso_cr or acesso_glosa or acesso_ponto
                   or acesso_contratos or acesso_auditoria or acesso_dacm
-                  or acesso_conciliador or admin)
+                  or acesso_conciliador or acesso_painel or admin)
 
     # 09/12/2026: a página de privacidade fica disponível para todo usuário
     # autenticado, inclusive quem ainda não tem nenhuma plataforma liberada.

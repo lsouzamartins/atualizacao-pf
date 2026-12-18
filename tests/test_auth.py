@@ -34,13 +34,14 @@ def test_usuario_sessao_carrega_as_permissoes():
         "login": "leo", "admin": 1,
         "acesso_pf": 1, "acesso_contas_receber": 0, "acesso_glosa": 1,
         "acesso_dacm": 0, "acesso_conciliador": 0, "acesso_ponto": 0,
-        "acesso_contratos": 1, "acesso_auditoria": 0,
+        "acesso_contratos": 1, "acesso_auditoria": 0, "acesso_painel": 1,
     })
     assert d == {"login": "leo", "admin": True,
                  "acesso_pf": True, "acesso_contas_receber": False,
                  "acesso_glosa": True, "acesso_dacm": False,
                  "acesso_conciliador": False, "acesso_ponto": False,
-                 "acesso_contratos": True, "acesso_auditoria": False}
+                 "acesso_contratos": True, "acesso_auditoria": False,
+                 "acesso_painel": True}
 
 
 def _fake_st(monkeypatch, session_state):

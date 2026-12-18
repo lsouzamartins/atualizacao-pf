@@ -61,3 +61,9 @@ def test_admin_mover_ponto_entre_usuarios():
     assert "banco.mover_ponto" in FONTE
     assert "banco.backup_banco" in FONTE
     assert "mover_ponto_flash" in FONTE
+
+
+def test_admin_acessos_plataformas_inclui_painel():
+    """17/12/2026: a tabela única de acessos ganhou a coluna Painel (Painel de Gestão)."""
+    assert "definir_acesso_painel" in FONTE
+    assert '"Painel"' in FONTE

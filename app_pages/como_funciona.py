@@ -44,7 +44,7 @@ Cada uma abre em sua própria tela e tem o botão **Como funciona** no topo:
 - **Recursos de Glosa** — fila de glosas e demonstrativos da Amil.
 - **Cobrança** — cobrança dos convênios a partir dos relatórios do WPD.
 - **Contratos** — busca nos contratos dos convênios.
-- **Auditoria pré-envio** — confere o XML da Amil antes do envio.
+- **Auditoria pré-envio** — confere o XML da Amil e da Porto Saúde antes do envio (na Porto, o lote também pode ser transmitido pelo webservice TISS).
 
 #### 6. Ajuda e privacidade
 - **Como funciona** (esta página): visão geral do portal.

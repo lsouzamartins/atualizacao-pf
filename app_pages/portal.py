@@ -20,11 +20,13 @@ tem_cobranca = admin or usuario.get("acesso_contas_receber")
 tem_ponto = admin or usuario.get("acesso_ponto")
 tem_contratos = admin or usuario.get("acesso_contratos")
 tem_auditoria = admin or usuario.get("acesso_auditoria")
+tem_painel = admin or usuario.get("acesso_painel")
 
 linhas = [
     [("pf", tem_pf), ("dacm", tem_dacm), ("conciliador", tem_conciliador)],
     [("glosa", tem_glosa), ("cobranca", tem_cobranca), ("ponto", tem_ponto)],
-    [("contratos", tem_contratos), ("auditoria", tem_auditoria), ("quitacao", admin)],
+    [("contratos", tem_contratos), ("auditoria", tem_auditoria), ("painel", tem_painel)],
+    [("quitacao", admin)],
 ]
 
 
@@ -79,6 +81,12 @@ def desenhar_cartao(chave: str) -> None:
                        "unidades e preços.")
             st.link_button(label="Abrir Auditoria pré-envio",
                            url="https://nexflow.ia.br/auditoria/entrar", type="tertiary")
+        elif chave == "painel":
+            st.markdown(f"{icone('layout-dashboard', 22, '#1C5A8A')} "
+                        f"**Painel de Gestão**", unsafe_allow_html=True)
+            st.caption("Atendimentos do hospital: visão executiva, fluxo e diretoria.")
+            st.link_button(label="Abrir Painel de Gestão",
+                           url="https://nexflow.ia.br/painel/", type="tertiary")
         elif chave == "quitacao":
             st.markdown(f"{icone('scroll-text', 22, '#1C5A8A')} "
                         f"**Quitação no Fathos**", unsafe_allow_html=True)
